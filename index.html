@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đánh giá thể chất Y học cổ truyền</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f4ef; color: #2c2c2a; min-height: 100vh; }
+
+  .header { background: #1d9e75; color: #fff; padding: 2rem 1.5rem 1.5rem; text-align: center; }
+  .header h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .header p { font-size: 0.9rem; opacity: 0.85; }
+
+  .progress-bar-wrap { background: rgba(255,255,255,0.25); border-radius: 8px; height: 6px; margin-top: 1rem; }
+  .progress-bar { background: #fff; height: 6px; border-radius: 8px; transition: width 0.3s; }
+
+  .container { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  .section-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #0f6e56; margin: 1.5rem 0 0.75rem; }
+
+  .question-card { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+  .question-card.unanswered { border-color: #f0997b; }
+  .question-text { font-size: 0.95rem; color: #2c2c2a; line-height: 1.5; margin-bottom: 0.75rem; }
+  .question-num { font-size: 0.8rem; color: #888780; font-weight: 500; margin-bottom: 0.3rem; }
+
+  .options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opt-btn { border: 1px solid #d3d1c7; border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.82rem; cursor: pointer; background: #f5f4ef; color: #5f5e5a; transition: all 0.15s; line-height: 1.3; }
+  .opt-btn:hover { border-color: #1d9e75; color: #0f6e56; background: #e1f5ee; }
+  .opt-btn.selected { background: #1d9e75; color: #fff; border-color: #1d9e75; font-weight: 500; }
+
+  .sticky-nav { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #d3d1c7; padding: 1rem; display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; }
+  .btn-submit { background: #1d9e75; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1.5rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+  .btn-submit:disabled { background: #b4b2a9; cursor: not-allowed; }
+  .btn-reset { background: none; border: 1px solid #d3d1c7; border-radius: 8px; padding: 0.65rem 1rem; font-size: 0.9rem; color: #5f5e5a; cursor: pointer; }
+  .answered-count { font-size: 0.85rem; color: #888780; }
+
+  /* Result page */
+  .result-page { display: none; }
+  .result-header { background: #1d9e75; color: #fff; padding: 2rem 1.5rem 1.5rem; text-align: center; }
+  .result-header h2 { font-size: 1.4rem; font-weight: 600; }
+  .result-header p { font-size: 0.9rem; opacity: 0.85; margin-top: 0.4rem; }
+
+  .result-container { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  .result-card { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .result-card.highlight { border: 2px solid #1d9e75; }
+  .result-card .rc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+  .result-card .rc-name { font-size: 1rem; font-weight: 600; color: #2c2c2a; }
+  .result-card .rc-score { font-size: 1.5rem; font-weight: 700; color: #1d9e75; }
+  .result-card .rc-score span { font-size: 0.8rem; font-weight: 400; color: #888780; }
+  .result-card .rc-bar-bg { background: #e1f5ee; border-radius: 6px; height: 8px; overflow: hidden; margin-bottom: 0.5rem; }
+  .result-card .rc-bar { background: #1d9e75; height: 8px; border-radius: 6px; transition: width 0.5s; }
+  .result-card .rc-bar.warning { background: #ef9f27; }
+  .result-card .rc-bar.danger { background: #d85a30; }
+  .result-card .rc-bar-bg .rc-bar.neutral { background: #1d9e75; }
+  .result-card .rc-status { font-size: 0.82rem; }
+  .result-card .rc-desc { font-size: 0.85rem; color: #5f5e5a; margin-top: 0.75rem; line-height: 1.6; border-top: 0.5px solid #d3d1c7; padding-top: 0.75rem; }
+
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+  .badge-green { background: #e1f5ee; color: #0f6e56; }
+  .badge-yellow { background: #faeeda; color: #854f0b; }
+  .badge-red { background: #faece7; color: #993c1d; }
+  .badge-gray { background: #f1efe8; color: #5f5e5a; }
+
+  .btn-retake { display: block; margin: 1.5rem auto 0; background: #1d9e75; color: #fff; border: none; border-radius: 8px; padding: 0.75rem 2rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+
+  .binh-hoa-card { background: #e1f5ee; border: 0.5px solid #9fe1cb; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .binh-hoa-card .bh-title { font-size: 1rem; font-weight: 600; color: #0f6e56; margin-bottom: 0.3rem; }
+  .binh-hoa-card .bh-score { font-size: 2rem; font-weight: 700; color: #1d9e75; }
+  .binh-hoa-card .bh-sub { font-size: 0.85rem; color: #085041; }
+  .binh-hoa-card .bh-note { font-size: 0.82rem; color: #0f6e56; margin-top: 0.5rem; }
+
+  .divider-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888780; margin: 1.5rem 0 0.75rem; }
+
+  .tip-box { background: #faeeda; border: 0.5px solid #fac775; border-radius: 10px; padding: 1rem 1.25rem; margin-top: 1rem; font-size: 0.85rem; color: #633806; line-height: 1.6; }
+  .tip-box strong { color: #412402; }
+</style>
+</head>
+<body>
+
+<!-- Survey Page -->
+<div id="survey-page">
+  <div class="header">
+    <h1>Đánh giá thể chất theo Y học cổ truyền</h1>
+    <p>Bộ câu hỏi CCMQ · 60 câu · Thang điểm 1–5</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="container" id="questions-container"></div>
+  <div class="sticky-nav">
+    <span class="answered-count" id="answered-count">Đã trả lời: 0 / 60</span>
+    <div style="display:flex;gap:0.5rem">
+      <button class="btn-reset" onclick="resetAll()">Làm lại</button>
+      <button class="btn-submit" id="btn-submit" onclick="showResults()" disabled>Xem kết quả →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Page -->
+<div id="result-page" class="result-page">
+  <div class="result-header">
+    <h2>Kết quả đánh giá thể chất</h2>
+    <p>Dựa trên bộ câu hỏi CCMQ · Y học cổ truyền Trung Hoa</p>
+  </div>
+  <div class="result-container" id="result-container"></div>
+</div>
+
+<script>
+const questions = [
+  {id:1, text:"Bạn có thường xuyên tràn đầy năng lượng không?"},
+  {id:2, text:"Bạn có thường xuyên cảm thấy dễ mệt mỏi không?"},
+  {id:3, text:"Bạn có thường xuyên cảm thấy bị khó thở không?"},
+  {id:4, text:"Bạn có thường xuyên bị đánh trống ngực không?"},
+  {id:5, text:"Bạn có dễ chóng mặt hoặc choáng váng khi đứng dậy không?"},
+  {id:6, text:"Bạn thích sự yên tĩnh và không thích nói chuyện?"},
+  {id:7, text:"Bạn có cảm thấy hụt hơi khi nói chuyện không?"},
+  {id:8, text:"Bạn có cảm thấy dễ dàng quên mọi thứ không?"},
+  {id:9, text:"Bạn có hay cảm thấy u ám và chán nản không?"},
+  {id:10, text:"Bạn có dễ lo lắng không?"},
+  {id:11, text:"Bạn có cảm thấy nhạy cảm, dễ bị tổn thương hoặc buồn bã về mặt cảm xúc không?"},
+  {id:12, text:"Bạn có dễ dàng cảm thấy sợ hãi không?"},
+  {id:13, text:"Bạn có hay bị chướng vùng nách hoặc ngực không?"},
+  {id:14, text:"Bạn có hay cảm thấy đầy trệ vùng ngực bụng không?"},
+  {id:15, text:"Bạn có hay thở dài vô cớ không?"},
+  {id:16, text:"Cơ thể bạn có hay cảm thấy nặng nề hoặc lờ đờ không?"},
+  {id:17, text:"Lòng bàn tay hoặc lòng bàn chân của bạn có hay cảm thấy nóng không?"},
+  {id:18, text:"Tay hoặc chân của bạn có hay cảm thấy lạnh hoặc ẩm ướt không?"},
+  {id:19, text:"Bạn có cảm thấy dễ lạnh ở bụng, lưng, lưng dưới hoặc đầu gối không?"},
+  {id:20, text:"Bạn có nhạy cảm với lạnh và có xu hướng mặc nhiều quần áo hơn những người khác không?"},
+  {id:21, text:"Cơ thể và khuôn mặt của bạn có hay cảm thấy nóng không?"},
+  {id:22, text:"Bạn có cảm thấy dễ lạnh hơn những người khác không (mùa đông, điều hòa, quạt...)?"},
+  {id:23, text:"Bạn có dễ bị cảm (cảm lạnh) hơn người khác không?"},
+  {id:24, text:"Bạn có dễ hắt hơi ngay cả khi không bị cảm lạnh không?"},
+  {id:25, text:"Bạn có bị sổ mũi hoặc nghẹt mũi ngay cả khi không bị lạnh không?"},
+  {id:26, text:"Bạn có ho do thay đổi mùa, nhiệt độ hoặc khi ngửi thấy mùi khó chịu không?"},
+  {id:27, text:"Bạn có dễ đổ mồ hôi khi hoạt động thể chất tăng lên một chút không?"},
+  {id:28, text:"Bạn có đổ nhiều dầu vùng trán và/hoặc vùng chữ T không?"},
+  {id:29, text:"Da hoặc môi của bạn có thường xuyên cảm thấy khô không?"},
+  {id:30, text:"Bạn có hay bị dị ứng không? (thuốc, thực phẩm, mùi, phấn hoa, vật nuôi, thay đổi thời tiết...)"},
+  {id:31, text:"Da của bạn có dễ bị nổi mề đay không?"},
+  {id:32, text:"Da bạn có thường xuyên bị ban xuất huyết (đốm tím, ecchymosis) do dị ứng không?"},
+  {id:33, text:"Da bạn có thường xuyên bị các vết bầm tím đen hoặc tím xuất hiện mà không có lý do không?"},
+  {id:34, text:"Da bạn có đỏ và có dấu vết khi cào không?"},
+  {id:35, text:"Môi bạn có đỏ hơn người khác không?"},
+  {id:36, text:"Bạn có thể nhìn thấy các mao mạch như sợi chỉ trên má của bạn không?"},
+  {id:37, text:"Bạn có hay cảm thấy đau đớn ở đâu đó trong cơ thể không?"},
+  {id:38, text:"Bạn có hay bị bốc hỏa không?"},
+  {id:39, text:"Mũi hoặc mặt của bạn có cảm thấy nhờn hoặc bóng không?"},
+  {id:40, text:"Bạn có khuôn mặt sẫm màu hoặc dễ bị đốm nâu không?"},
+  {id:41, text:"Bạn có dễ bị mụn trứng cá hoặc mụn trợt loét không?"},
+  {id:42, text:"Bạn có hay bị sưng mí mắt trên không?"},
+  {id:43, text:"Bạn có dễ bị quầng thâm dưới mắt không?"},
+  {id:44, text:"Mắt bạn có hay cảm thấy khô và cần dùng thuốc nhỏ mắt không?"},
+  {id:45, text:"Môi của bạn có hay đậm hơn hoặc tím hơn bình thường không?"},
+  {id:46, text:"Bạn có thường cảm thấy khô khát và cần uống nước không?"},
+  {id:47, text:"Cổ họng của bạn có cảm thấy lạ không (cảm giác nghẹn như mắc gì đó)?"},
+  {id:48, text:"Bạn có thấy vị đắng hay có vị lạ trong miệng không?"},
+  {id:49, text:"Miệng của bạn có cảm thấy dính không?"},
+  {id:50, text:"Lưỡi của bạn có một lớp phủ (rêu lưỡi) dày không?"},
+  {id:51, text:"Bạn có nhiều đờm, đặc biệt là trong cổ họng không?"},
+  {id:52, text:"Bạn có cảm thấy không thoải mái khi uống hoặc ăn thứ gì đó lạnh không?"},
+  {id:53, text:"Bạn có thấy dễ thích nghi với môi trường tự nhiên hoặc xã hội bên ngoài thay đổi không?"},
+  {id:54, text:"Bạn có hay bị mất ngủ không?"},
+  {id:55, text:"Bạn có dễ bị tiêu chảy khi tiếp xúc với khí lạnh hoặc ăn/uống thứ gì đó lạnh không?"},
+  {id:56, text:"Bạn có đi ngoài phân dính và/hoặc cảm thấy nhu động ruột không ổn không?"},
+  {id:57, text:"Bạn có dễ bị táo bón hoặc đi ngoài bị khô không?"},
+  {id:58, text:"Bụng của bạn có mềm nhão không?"},
+  {id:59, text:"Ống niệu đạo của bạn có cảm thấy nóng khi đi tiểu hoặc nước tiểu màu tối không?"},
+  {id:60, text:"(Nữ) Dịch tiết âm đạo có hơi vàng không? / (Nam) Bìu có hay bị ướt không?"}
+];
+
+const sections = [
+  {label:"Năng lượng & Hô hấp", range:[1,8]},
+  {label:"Cảm xúc & Tâm lý", range:[9,15]},
+  {label:"Cảm giác nhiệt độ", range:[16,22]},
+  {label:"Hô hấp & Miễn dịch", range:[23,27]},
+  {label:"Da & Ngoại biểu", range:[28,36]},
+  {label:"Cơ thể & Tuần hoàn", range:[37,45]},
+  {label:"Tiêu hoá & Miệng", range:[46,52]},
+  {label:"Giấc ngủ & Bài tiết", range:[53,60]}
+];
+
+const opts = [
+  {v:1, label:"Không có"},
+  {v:2, label:"Hiếm khi"},
+  {v:3, label:"Đôi khi"},
+  {v:4, label:"Thường xuyên"},
+  {v:5, label:"Luôn luôn"}
+];
+
+const constitutions = [
+  {
+    key:"binhHoa", name:"Bình hoà", emoji:"✅",
+    formula: a => a[1]+(6-a[2])+(6-a[7])+(6-a[8])+(6-a[9])+(6-a[22])+a[53]+(6-a[54]),
+    convert: raw => ((raw-8)/(8*4))*100,
+    isBinhHoa: true,
+    desc:"Thể chất cân bằng, khoẻ mạnh. Tinh thần tốt, thích nghi tốt với môi trường, ít bệnh tật.",
+    goodThreshold: 60, badThreshold: null
+  },
+  {
+    key:"duongHu", name:"Dương hư", emoji:"🥶",
+    formula: a => a[18]+a[19]+a[20]+a[22]+a[23]+a[52]+a[55],
+    convert: raw => ((raw-7)/(7*4))*100,
+    isBinhHoa: false,
+    desc:"Dương khí suy yếu, cơ thể hay lạnh, tay chân lạnh, thích ấm, dễ mệt, tiêu hoá kém khi gặp lạnh.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"amHu", name:"Âm hư", emoji:"🔥",
+    formula: a => a[17]+a[21]+a[29]+a[35]+a[38]+a[44]+a[46]+a[57],
+    convert: raw => ((raw-8)/(8*4))*100,
+    isBinhHoa: false,
+    desc:"Âm dịch thiếu hụt, hay nóng trong, khô miệng, mất ngủ, táo bón, lòng bàn tay chân nóng.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"khiHu", name:"Khí hư", emoji:"💨",
+    formula: a => a[2]+a[3]+a[4]+a[5]+a[6]+a[7]+a[23]+a[27],
+    convert: raw => ((raw-8)/(8*4))*100,
+    isBinhHoa: false,
+    desc:"Khí lực không đủ, dễ mệt, hay hụt hơi, ra mồ hôi tự nhiên, đề kháng kém, dễ cảm lạnh.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"damThap", name:"Đàm thấp", emoji:"💧",
+    formula: a => a[14]+a[16]+a[28]+a[42]+a[49]+a[50]+a[51]+a[58],
+    convert: raw => ((raw-8)/(8*4))*100,
+    isBinhHoa: false,
+    desc:"Đàm thấp ứ đọng, cơ thể nặng nề, bụng mềm nhão, da nhờn, miệng dính, lưỡi có rêu dày.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"thapNhiet", name:"Thấp nhiệt", emoji:"🌡️",
+    formula: a => a[39]+a[41]+a[48]+a[56]+a[59]+a[60],
+    convert: raw => ((raw-6)/(6*4))*100,
+    isBinhHoa: false,
+    desc:"Thấp nhiệt trong người, da mặt nhờn, dễ mụn, miệng đắng, tiêu hoá không ổn, nước tiểu sẫm màu.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"huyetU", name:"Huyết ứ", emoji:"🩸",
+    formula: a => a[8]+a[33]+a[36]+a[37]+a[40]+a[43]+a[45],
+    convert: raw => ((raw-7)/(7*4))*100,
+    isBinhHoa: false,
+    desc:"Huyết dịch lưu thông kém, da sạm, dễ bầm, môi tím, quầng mắt thâm, dễ đau nhức.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"khiTre", name:"Khí trệ", emoji:"😤",
+    formula: a => a[9]+a[10]+a[11]+a[12]+a[13]+a[15]+a[47],
+    convert: raw => ((raw-7)/(7*4))*100,
+    isBinhHoa: false,
+    desc:"Khí vận hành trì trệ, hay u uất, lo âu, sợ hãi, ngực tức, thở dài vô cớ, cổ họng có cảm giác vướng.",
+    goodThreshold: null, badThreshold: 40
+  },
+  {
+    key:"coDiaDiUng", name:"Cơ địa dị ứng", emoji:"🤧",
+    formula: a => a[24]+a[25]+a[26]+a[30]+a[31]+a[32]+a[34],
+    convert: raw => ((raw-8)/(8*4))*100,
+    isBinhHoa: false,
+    desc:"Cơ địa nhạy cảm, dễ dị ứng với thức ăn, thời tiết, phấn hoa, hay hắt hơi, nổi mề đay.",
+    goodThreshold: null, badThreshold: 40
+  }
+];
+
+let answers = {};
+
+function getStatusBadge(score, isBinhHoa) {
+  if (isBinhHoa) {
+    if (score >= 60) return {label:"Đạt chuẩn", cls:"badge-green"};
+    return {label:"Chưa đạt chuẩn", cls:"badge-gray"};
+  } else {
+    if (score > 40) return {label:"Mất cân bằng", cls:"badge-red"};
+    if (score >= 30) return {label:"Có xu hướng", cls:"badge-yellow"};
+    return {label:"Bình thường", cls:"badge-green"};
+  }
+}
+
+function getBarClass(score, isBinhHoa) {
+  if (isBinhHoa) return score >= 60 ? "neutral" : "warning";
+  if (score > 40) return "danger";
+  if (score >= 30) return "warning";
+  return "neutral";
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  sections.forEach(sec => {
+    const label = document.createElement('div');
+    label.className = 'section-label';
+    label.textContent = sec.label;
+    container.appendChild(label);
+    for (let i = sec.range[0]; i <= sec.range[1]; i++) {
+      const q = questions[i-1];
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `qcard-${q.id}`;
+      card.innerHTML = `
+        <div class="question-num">Câu ${q.id}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options" id="opts-${q.id}">
+          ${opts.map(o => `<button class="opt-btn${answers[q.id]===o.v?' selected':''}" onclick="selectAnswer(${q.id},${o.v},this)">${o.v}. ${o.label}</button>`).join('')}
+        </div>
+      `;
+      container.appendChild(card);
+    }
+  });
+  updateProgress();
+}
+
+function selectAnswer(qid, val, btn) {
+  answers[qid] = val;
+  const optBtns = document.querySelectorAll(`#opts-${qid} .opt-btn`);
+  optBtns.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(`qcard-${qid}`).classList.remove('unanswered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  document.getElementById('answered-count').textContent = `Đã trả lời: ${count} / 60`;
+  document.getElementById('progress-bar').style.width = (count/60*100)+'%';
+  document.getElementById('btn-submit').disabled = count < 60;
+}
+
+function resetAll() {
+  answers = {};
+  buildQuestions();
+  document.getElementById('survey-page').style.display='block';
+  document.getElementById('result-page').style.display='none';
+}
+
+function showResults() {
+  const unanswered = questions.filter(q => !answers[q.id]);
+  if (unanswered.length > 0) {
+    unanswered.forEach(q => {
+      document.getElementById(`qcard-${q.id}`).classList.add('unanswered');
+    });
+    document.getElementById(`qcard-${unanswered[0].id}`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const a = {};
+  for (let i = 1; i <= 60; i++) a[i] = answers[i];
+
+  const results = constitutions.map(c => {
+    const raw = c.formula(a);
+    const score = Math.max(0, Math.min(100, c.convert(raw)));
+    return {...c, score: Math.round(score*10)/10};
+  });
+
+  const binhHoa = results.find(r => r.key === 'binhHoa');
+  const others = results.filter(r => r.key !== 'binhHoa').sort((a,b) => b.score - a.score);
+
+  const container = document.getElementById('result-container');
+  container.innerHTML = '';
+
+  // Bình hoà card
+  const bhStatus = getStatusBadge(binhHoa.score, true);
+  const bhDiv = document.createElement('div');
+  bhDiv.innerHTML = `
+    <div class="binh-hoa-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="bh-title">⚖️ Thể chất bình hoà</div>
+          <div class="bh-score">${binhHoa.score.toFixed(1)}<span style="font-size:0.9rem;font-weight:400;color:#0f6e56"> điểm</span></div>
+          <span class="badge ${bhStatus.cls}" style="margin-top:6px;display:inline-block">${bhStatus.label}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.8rem;color:#085041">Ngưỡng đạt chuẩn: ≥ 60</div>
+          <div class="rc-bar-bg" style="margin-top:8px;width:120px">
+            <div class="rc-bar" style="width:${Math.min(100,binhHoa.score)}%;background:${binhHoa.score>=60?'#1d9e75':'#ef9f27'}"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bh-note">Thể chất bình hoà cần đạt ≥ 60 điểm. Các thể chất mất cân bằng bên dưới cần ≤ 40 điểm.</div>
+    </div>
+    <div style="margin-top:0.75rem;padding:0.6rem 0.9rem;background:#fff;border:0.5px solid #9fe1cb;border-radius:8px;font-size:0.82rem;color:#444441;line-height:1.6;">
+      <strong style="color:#0f6e56">Thang đánh giá thể chất mất cân bằng:</strong>
+      &nbsp;<span style="color:#993c1d;font-weight:500">trên 40 điểm = mất cân bằng</span>
+      &nbsp;·&nbsp;<span style="color:#854f0b;font-weight:500">30–40 điểm = có xu hướng</span>
+      &nbsp;·&nbsp;<span style="color:#0f6e56;font-weight:500">dưới 30 điểm = bình thường</span>
+    </div>
+  `;
+  container.appendChild(bhDiv);
+
+  // Imbalance constitutions
+  const imbalanced = others.filter(r => r.score > 40);
+  const tendency = others.filter(r => r.score >= 30 && r.score <= 40);
+  const normal = others.filter(r => r.score < 30);
+
+  if (imbalanced.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'divider-label';
+    lbl.textContent = `Mất cân bằng (${imbalanced.length} thể chất)`;
+    container.appendChild(lbl);
+    imbalanced.forEach(r => container.appendChild(buildResultCard(r, true)));
+  }
+
+  if (tendency.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'divider-label';
+    lbl.textContent = `Có xu hướng (${tendency.length} thể chất)`;
+    container.appendChild(lbl);
+    tendency.forEach(r => container.appendChild(buildResultCard(r, false)));
+  }
+
+  if (normal.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'divider-label';
+    lbl.textContent = `Bình thường (${normal.length} thể chất)`;
+    container.appendChild(lbl);
+    normal.forEach(r => container.appendChild(buildResultCard(r, false)));
+  }
+
+  const tipDiv = document.createElement('div');
+  tipDiv.innerHTML = `
+    <div class="tip-box">
+      <strong>⚠️ Lưu ý quan trọng:</strong> Kết quả này chỉ mang tính chất tham khảo dựa trên bộ câu hỏi tự đánh giá CCMQ. Để có kết luận chính xác và tư vấn điều trị phù hợp, vui lòng gặp bác sĩ Y học cổ truyền có chuyên môn.
+    </div>
+    <button class="btn-retake" onclick="retake()">← Làm lại bảng câu hỏi</button>
+  `;
+  container.appendChild(tipDiv);
+
+  document.getElementById('survey-page').style.display='none';
+  document.getElementById('result-page').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function buildResultCard(r, highlight) {
+  const status = getStatusBadge(r.score, false);
+  const barCls = getBarClass(r.score, false);
+  const div = document.createElement('div');
+  div.className = `result-card${highlight?' highlight':''}`;
+  div.innerHTML = `
+    <div class="rc-top">
+      <div>
+        <div class="rc-name">${r.emoji} ${r.name}</div>
+        <span class="badge ${status.cls}" style="margin-top:4px;display:inline-block">${status.label}</span>
+      </div>
+      <div style="text-align:right">
+        <div class="rc-score">${r.score.toFixed(1)}<span> điểm</span></div>
+        <div style="font-size:0.75rem;color:#888780">/ 100</div>
+      </div>
+    </div>
+    <div class="rc-bar-bg">
+      <div class="rc-bar ${barCls}" style="width:${Math.min(100,Math.max(0,r.score))}%"></div>
+    </div>
+    <div class="rc-desc">${r.desc}</div>
+  `;
+  return div;
+}
+
+function retake() {
+  document.getElementById('survey-page').style.display='block';
+  document.getElementById('result-page').style.display='none';
+  window.scrollTo(0,0);
+}
+
+buildQuestions();
+</script>
+</body>
+</html>
