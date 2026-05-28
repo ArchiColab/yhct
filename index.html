@@ -64,6 +64,9 @@
   .badge-gray { background: #f1efe8; color: #5f5e5a; }
 
   .btn-retake { display: block; margin: 1.5rem auto 0; background: #1d9e75; color: #fff; border: none; border-radius: 8px; padding: 0.75rem 2rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+  .btn-export { background: #fff; border: 1px solid #d3d1c7; border-radius: 8px; padding: 0.45rem 1rem; font-size: 0.85rem; color: #444441; cursor: pointer; font-weight: 500; }
+  .btn-export:hover { border-color: #1d9e75; color: #0f6e56; background: #e1f5ee; }
+  .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .binh-hoa-card { background: #e1f5ee; border: 0.5px solid #9fe1cb; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
   .binh-hoa-card .bh-title { font-size: 1rem; font-weight: 600; color: #0f6e56; margin-bottom: 0.3rem; }
@@ -103,6 +106,10 @@
   <div class="result-header">
     <h2>Kết quả đánh giá thể chất</h2>
     <p>Dựa trên bộ câu hỏi CCMQ · Y học cổ truyền Trung Hoa</p>
+  </div>
+  <div style="max-width:700px;margin:0 auto;padding:0.75rem 1rem 0;display:flex;gap:0.6rem;justify-content:flex-end">
+    <button class="btn-export" id="btn-jpeg" onclick="exportImage()">⬇ Tải JPEG</button>
+    <button class="btn-export" id="btn-pdf" onclick="exportPDF()">⬇ Tải PDF</button>
   </div>
   <div class="result-container" id="result-container"></div>
 </div>
@@ -462,6 +469,56 @@ function retake() {
 }
 
 buildQuestions();
+
+async function captureResult() {
+  const el = document.getElementById('result-page');
+  const btns = document.querySelectorAll('.btn-export, .btn-retake');
+  btns.forEach(b => b.style.visibility = 'hidden');
+  const canvas = await html2canvas(el, {
+    backgroundColor: '#f5f4ef',
+    scale: 2,
+    useCORS: true,
+    scrollY: 0,
+    windowWidth: 700
+  });
+  btns.forEach(b => b.style.visibility = '');
+  return canvas;
+}
+
+async function exportImage() {
+  const btn = document.getElementById('btn-jpeg');
+  btn.disabled = true; btn.textContent = 'Đang xuất...';
+  try {
+    const canvas = await captureResult();
+    const link = document.createElement('a');
+    link.download = 'ket-qua-the-chat-yhct.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+  } finally {
+    btn.disabled = false; btn.textContent = '⬇ Tải JPEG';
+  }
+}
+
+async function exportPDF() {
+  const btn = document.getElementById('btn-pdf');
+  btn.disabled = true; btn.textContent = 'Đang xuất...';
+  try {
+    const canvas = await captureResult();
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    const { jsPDF } = window.jspdf;
+    const pageW = 210;
+    const imgW = pageW;
+    const imgH = (canvas.height / canvas.width) * imgW;
+    const pageH = imgH > 297 ? imgH : 297;
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: [pageW, pageH] });
+    pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
+    pdf.save('ket-qua-the-chat-yhct.pdf');
+  } finally {
+    btn.disabled = false; btn.textContent = '⬇ Tải PDF';
+  }
+}
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>
